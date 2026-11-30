@@ -4,7 +4,9 @@ import type {
   DecrementResponse,
   IncrementResponse,
   InitResponse,
+  Player,
 } from '../../shared/api';
+import { createNewPlayer } from '../core/player';
 
 type ErrorResponse = {
   status: 'error';
@@ -90,4 +92,19 @@ api.post('/decrement', async (c) => {
     postId,
     type: 'decrement',
   });
+});
+
+api.get('/player', async (c) => {
+  const { userId } = context;
+  if (!userId) {
+    return c.json<ErrorResponse> (
+      {
+      status: 'error',
+      message: 'You must be logged in'
+      },
+      401
+    );
+  }
+
+  return c.json<Player>(createNewPlayer());
 });
