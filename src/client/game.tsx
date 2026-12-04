@@ -3,17 +3,13 @@ import './index.css';
 import { StrictMode } from 'react';
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+
 import { useState } from 'react';
-import { UpgradeId } from '../shared/api';
+import { UpgradeId, UPGRADE_TYPE, MAX_UPGRADE_LEVEL } from '../shared/api';
+import { UPGRADE_CONFIGS, UPGRADE_IDS } from '../shared/api';
+import { UpgradesList } from './UpgradesList';
 
 type ShopCategory = 'Upgrades' | 'P2' | 'P3';
-
-interface UpgradeDisplayInfo {
-  name: string;
-  price: number;
-  description: string;
-  icon: string;
-}
 
 const TABS: { id: ShopCategory; label: string }[] = [
   { id: 'Upgrades', label: 'Upgrades' },
@@ -40,14 +36,26 @@ export const App = () => {
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ShopCategory>('Upgrades');
   const [coins, setCoins] = useState(250);
-  const [ownedUpgrades, setOwnedUpgrades] = useState<string[]>([]);
+  const [upgradeLevels, setUpgradeLevels] = useState<Record<UpgradeId, number>>(
+    {
+      extra_cat_slot: 0,
+      currency_boost: 0,
+      happiness_boost: 0,
+    }
+  );
 
   const handleBuyUpgrade = (id: UpgradeId) => {
-    const item = UPGRADE_DETAILS[id];
-    if (ownedUpgrades.includes(id) || coins < item.price) return;
+    const currentLevel = upgradeLevels[id];
+    if (currentLevel >= MAX_UPGRADE_LEVEL) return;
 
-    setCoins((prev) => prev - item.price);
-    setOwnedUpgrades((prev) => [...prev, id]);
+    const cost = UPGRADE_CONFIGS[id].prices[currentLevel];
+    if (cost === undefined || coins < cost) return;
+
+    setCoins((prev) => prev - cost);
+    setUpgradeLevels((prev) => ({
+      ...prev,
+      [id]: prev[id] + 1,
+    }));
   };
 
   return (
@@ -61,7 +69,7 @@ export const App = () => {
       <div className="relative min-h-dvh w-full overflow-hidden">
         <div className="flex items-center justify-between p-4 pt-[env(safe-area-inset-top)]">
           <div className="px-3 py-1.5 rounded-full bg-black/60 text-amber-300 font-semibold text-sm">
-            Coins O {coins}
+            Coins 🪙 {coins}
           </div>
 
           <button
@@ -127,44 +135,13 @@ export const App = () => {
               </div>
               {/* Tab Content */}
               <div className="p-4 space-y-3 max-h-[60dvh] overflow-y-auto">
-                {activeTab === 'upgrades' &&
-                  UPGRADE_IDS.map((id) => {
-                    const item = UPGRADE_DETAILS[id];
-                    const isOwned = ownedUpgrades.include(id);
-                    const canAfford = coins >= item.price;
-
-                    return (
-                      <div
-                        key={id}
-                        className="flex items-center justify-between gap-3 p-3 roundd-xl bg-zinc-800/80 border border-zinc-700/70"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="tex-2xl">{item.icon}</span>
-                          <div>
-                            <p className="font-semibold text-sm">{item.name}</p>
-                            <p className="text-xs test-zinc-400">
-                              {item.description}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={isOwned || !canAfford}
-                          onClick={() => handleBuyUpgrade(id)}
-                          className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-transform ${
-                            isOwned
-                              ? 'bg-emerald-600/30 text-emerald-300 cursor-default'
-                              : canAfford
-                                ? 'bg-amber-500 hover:bg-amber-400 active:scale-95 text-black cursor-pointer'
-                                : 'bg-zinc-700 text-zinc-400 cursor-not-allowed'
-                          }`}
-                        >
-                          {isOwned ? 'Owned' : `Coins ${item.price}`}
-                        </button>
-                      </div>
-                    );
-                  })}
+                {activeTab === 'Upgrades' && (
+                  <UpgradesList
+                    coins={coins}
+                    levels={upgradeLevels}
+                    onBuyUpgrade={handleBuyUpgrade}
+                  />
+                )}
                 {activeTab === 'P2' && (
                   <p className="text-sm text-zinc-400 text-center py-6">
                     Tab 2 items go here

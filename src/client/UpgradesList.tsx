@@ -21,9 +21,14 @@ export function UpgradesList({
       {UPGRADE_IDS.map((id) => {
         const config = UPGRADE_CONFIGS[id];
         const currentLevel = levels[id] ?? 0;
-        const isMaxed = currentLevel >= MAX_UPGRADE_LEVEL;
-        const nextPrice = isMaxed ? null : config.prices[currentLevel];
-        const canAfford = nextPrice !== null && coins >= nextPrice;
+        const rawPrice =
+          currentLevel < MAX_UPGRADE_LEVEL
+            ? config.prices[currentLevel]
+            : undefined;
+        const isMaxed =
+          currentLevel >= MAX_UPGRADE_LEVEL || rawPrice === undefined;
+        const canAfford =
+          !isMaxed && rawPrice !== undefined && coins >= rawPrice;
 
         const bonusText =
           id === 'extra_cat_slot'
@@ -44,7 +49,7 @@ export function UpgradesList({
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              {/* 5 level pips */}
+              {/* 5 level pips (idx is already typed as number) */}
               <div
                 className="flex items-center gap-2 select-none"
                 aria-label={`Level ${currentLevel} of ${MAX_UPGRADE_LEVEL}`}
@@ -67,7 +72,7 @@ export function UpgradesList({
               </div>
 
               {/* Right-side price box or MAX badge */}
-              {isMaxed ? (
+              {isMaxed || rawPrice === undefined ? (
                 <div
                   aria-disabled="true"
                   className="min-w-20 rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 text-center text-xs font-bold tracking-wide text-emerald-300 select-none"
@@ -85,7 +90,7 @@ export function UpgradesList({
                       : 'cursor-not-allowed border-zinc-700 bg-zinc-700/70 text-zinc-400'
                   }`}
                 >
-                  🪙 {nextPrice}
+                  🪙 {rawPrice}
                 </button>
               )}
             </div>
