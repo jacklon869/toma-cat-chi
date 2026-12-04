@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import { context, redis, reddit } from '@devvit/web/server';
 import type {
   Cat,
-  CatType,
   DecrementResponse,
   IncrementResponse,
   InitResponse,
@@ -160,7 +159,7 @@ api.post("/player/adopt", async(c) => {
     }, 400);
   }
 
-  if (!isValidAdoptRequest(body)) {
+  if (!(await isValidAdoptRequest(body))) {
     return c.json<ErrorResponse>({
       status: 'error',
       message: 'Unexpected format!',
