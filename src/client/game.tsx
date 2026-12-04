@@ -4,6 +4,8 @@ import { StrictMode } from 'react';
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import type { Player } from '../shared/api';
+
 import { useState } from 'react';
 import { UpgradeId, MAX_UPGRADE_LEVEL } from '../shared/api';
 import { UPGRADE_CONFIGS } from '../shared/api';
@@ -16,9 +18,11 @@ const TABS: { id: ShopCategory; label: string }[] = [
   { id: 'P2', label: 'Tab 2' },
   { id: 'P3', label: 'Tab 3' },
 ];
-import type { Player } from '../shared/api';
 
 export const App = () => {
+  const [player, setPlayer] = useState<Player | null>(null);
+  const [coins, setCoins] = useState(0);
+
   useEffect(() => {
     const loadPlayer = async () => {
       const res = await fetch('/api/player');
@@ -26,7 +30,9 @@ export const App = () => {
         console.error('Failed to load player', res.status);
         return;
       }
-      const player: Player = await res.json();
+      const data: Player = await res.json();
+      setPlayer(data);
+      setCoins(data.currency);
       console.log(player);
     };
 
@@ -35,7 +41,6 @@ export const App = () => {
 
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ShopCategory>('Upgrades');
-  const [coins, setCoins] = useState(250);
   const [upgradeLevels, setUpgradeLevels] = useState<Record<UpgradeId, number>>(
     {
       extra_cat_slot: 0,
@@ -88,15 +93,15 @@ export const App = () => {
         {/* Shop Overlay Model */}
         {isShopOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
             onClick={() => setIsShopOpen(false)}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-700 text-white shadow-2xl overflow-hidden"
+              className="w-full max-w-md rounded-2xl bg-zinc-900/80 backfrop-blur-md border border-white/15 text-white shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-zinc-950/30">
                 <div className="flex items-center gap-3">
                   <h2 className="text-lg font-bold">Shop</h2>
                   <span className="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-amber-300 font-semibold">
@@ -114,7 +119,7 @@ export const App = () => {
                 </button>
               </div>
               {/* Category Tabs */}
-              <div className="grid grid-cols-3 border-b border-zinc-800 bg-zinc-950/60">
+              <div className="grid grid-cols-3 border-b border-white/10 bg-zinc-950/40">
                 {TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
@@ -134,7 +139,7 @@ export const App = () => {
                 })}
               </div>
               {/* Tab Content */}
-              <div className="p-4 space-y-3 max-h-[60dvh] overflow-y-auto">
+              <div className="max-h-[60dvh] overflow-y-auto">
                 {activeTab === 'Upgrades' && (
                   <UpgradesList
                     coins={coins}
@@ -142,7 +147,7 @@ export const App = () => {
                     onBuyUpgrade={handleBuyUpgrade}
                   />
                 )}
-                {activeTab === 'P2' && (
+                {activeTab === 'Upgrades' && (
                   <p className="text-sm text-zinc-400 text-center py-6">
                     Tab 2 items go here
                   </p>
