@@ -36,7 +36,6 @@ export type Cat = {
 
 export type CatHappiness = {
   type: 'CatHappiness';
-
 };
 
 export type NewCatResponse = {
@@ -60,16 +59,6 @@ export type Player = {
   catLimit: number;
   upgrades: UpgradeId[];
   lastUpdated: number;
-};
-
-export type CatHappiness = {
-  type: 'CatHappiness';
-};
-
-export type NewCatResponse = {
-  name: string;
-  cost: number;
-  type: CatType;
 };
 
 // shared/api.ts
