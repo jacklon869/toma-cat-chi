@@ -34,12 +34,25 @@ export type Cat = {
   lastUpdated: number;
 };
 
-export const UPGRADE_TYPE = [
-  'extra_cat_slot',
-  'currency_boost',
-  'happiness_boost',
-] as const;
-export type UpgradeId = (typeof UPGRADE_TYPE)[number];
+export type CatHappiness = {
+  type: 'CatHappiness';
+
+};
+
+export type NewCatResponse = {
+  name: string;
+  type: CatType;
+};
+
+export const CAT_COSTS: Record<CatType, number> = {
+  'Penguin': 50,
+  'TortoiseShell': 50,
+  'Black': 50,
+  'Orange': 50,
+  'Siamese': 50,
+};
+
+export type UpgradeId = 'extra_cat_slot' | 'currency_boost' | 'happiness_boost';
 
 export type Player = {
   currency: number;
