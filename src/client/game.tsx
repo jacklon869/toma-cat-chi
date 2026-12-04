@@ -1,11 +1,29 @@
 import './index.css';
 
 import { StrictMode } from 'react';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { navigateTo } from '@devvit/web/client';
 import { useCounter } from './hooks/useCounter';
+import type { Player } from '../shared/api';
 
 export const App = () => {
+  
+  useEffect(() => {
+    const loadPlayer = async() => {
+      const res = await fetch('/api/player');
+      if (!res.ok) {
+        console.error("Failed to load player", res.status);
+        return;
+      }
+      const player: Player = await res.json();
+      console.log(player);
+    }
+
+    loadPlayer().catch(console.error);
+  }, []);
+
+
   const { count, username, loading, increment, decrement } = useCounter();
   return (
     <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
@@ -76,3 +94,4 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>
 );
+

@@ -17,7 +17,8 @@ export type DecrementResponse = {
   count: number;
 };
 
-export type CatType = 'Penguin' | 'TortoiseShell' | 'Black' | 'Orange' | 'Siamese';
+export const CAT_TYPES = ['Penguin', 'TortoiseShell', 'Black', 'Orange', 'Siamese'] as const;
+export type CatType = (typeof CAT_TYPES)[number];
 
 export type Cat = {
   id: string;
@@ -32,6 +33,7 @@ export type UpgradeId = 'extra_cat_slot' | 'currency_boost' | 'happiness_boost';
 export type Player = {
   currency: number;
   cats: Cat[];
+  catLimit: number,
   upgrades: UpgradeId[];
   lastUpdated: number;
 }
@@ -39,4 +41,10 @@ export type Player = {
 export type CatHappiness = {
   type: 'CatHappiness';
 
+};
+
+export type NewCatResponse = {
+  name: string;
+  cost: number;
+  type: CatType;
 };
