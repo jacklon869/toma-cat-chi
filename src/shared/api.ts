@@ -1,22 +1,20 @@
-export type InitResponse = {
-  type: 'init';
-  postId: string;
-  count: number;
-  username: string;
+// Shared APIs between Client side and Server side
+// shred/api.ts
+
+// Player Object and Fields
+export type Player = {
+  currency: number;
+  cats: Cat[];
+  catLimit: number;
+  upgrades: UpgradeId[];
+  lastUpdated: number;
 };
 
-export type IncrementResponse = {
-  type: 'increment';
-  postId: string;
-  count: number;
-};
+// Shop
+export type ShopCategory = 'Adopt' | 'Upgrades' | 'Items';
 
-export type DecrementResponse = {
-  type: 'decrement';
-  postId: string;
-  count: number;
-};
-
+// --- Tab 1: Adopt a Cat ---
+// Types of Cats
 export const CAT_TYPES = [
   'Penguin',
   'TortoiseShell',
@@ -26,6 +24,7 @@ export const CAT_TYPES = [
 ] as const;
 export type CatType = (typeof CAT_TYPES)[number];
 
+// Cat Object and Fields
 export type Cat = {
   id: string;
   name: string;
@@ -34,15 +33,18 @@ export type Cat = {
   lastUpdated: number;
 };
 
+// Happiness of Cat
 export type CatHappiness = {
   type: 'CatHappiness';
 };
 
+// Request upon adopting a new cat
 export type NewCatResponse = {
   name: string;
   type: CatType;
 };
 
+// Costs of each Cat
 export const CAT_COSTS: Record<CatType, number> = {
   'Penguin': 50,
   'TortoiseShell': 50,
@@ -51,25 +53,21 @@ export const CAT_COSTS: Record<CatType, number> = {
   'Siamese': 50,
 };
 
+// --- Tab 2: Upgrades ---
+// Types of Upgrades
 export type UpgradeId = 'extra_cat_slot' | 'currency_boost' | 'happiness_boost';
 
-export type Player = {
-  currency: number;
-  cats: Cat[];
-  catLimit: number;
-  upgrades: UpgradeId[];
-  lastUpdated: number;
-};
+// Maximum upgrade level
+export const MAX_UPGRADE_LEVEL = 5;
 
-// shared/api.ts
+// Array of Possible Upgrades
 export const UPGRADE_IDS = [
   'extra_cat_slot',
   'currency_boost',
   'happiness_boost',
 ] as const;
 
-export const MAX_UPGRADE_LEVEL = 5;
-
+// Inteface for Upgrade Configuration
 export interface UpgradeConfig {
   id: UpgradeId;
   label: string;
@@ -78,6 +76,7 @@ export interface UpgradeConfig {
   prices: readonly [number, number, number, number, number];
 }
 
+// Array of Upgrades and their configurations
 export const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
   extra_cat_slot: {
     id: 'extra_cat_slot',
@@ -100,4 +99,6 @@ export const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
     bonusPerLevel: 10,
     prices: [40, 80, 160, 320, 640],
   },
+
+  // --- Tab 3: Items ---
 };
