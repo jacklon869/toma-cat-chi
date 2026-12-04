@@ -1,13 +1,13 @@
 import { Hono } from 'hono';
 import { context, redis, reddit } from '@devvit/web/server';
-import type {
+import {
   Cat,
-  CatType,
   DecrementResponse,
   IncrementResponse,
   InitResponse,
   Player,
   NewCatResponse,
+  CAT_COSTS,
 } from '../../shared/api';
 import { 
   createNewPlayer,
@@ -167,16 +167,19 @@ api.post("/player/adopt", async(c) => {
     }, 400);
   }
 
-  const {name, cost, type} = body as NewCatResponse;
+  //Returns an error if the player does not have enough currency
+  const {name, type} = body as NewCatResponse;
+
+  if (player.currency < CAT_COSTS[type]) return c.json<ErrorResponse> ({status: 'error', message: 'Not enough coins!'}, 400)
   const cat: Cat  = {
     id: crypto.randomUUID(),
-    name: name,
+    name: name.trim(),
     type: type,
     happiness: 100,
     lastUpdated: Date.now(),
   }
 
   player.cats.push(cat);
-  player.currency -= cost;
   await savePlayer(userId, player);
+  return c.json<Player>(player);
 });
