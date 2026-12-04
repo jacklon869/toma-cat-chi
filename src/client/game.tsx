@@ -5,8 +5,8 @@ import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { useState } from 'react';
-import { UpgradeId, UPGRADE_TYPE, MAX_UPGRADE_LEVEL } from '../shared/api';
-import { UPGRADE_CONFIGS, UPGRADE_IDS } from '../shared/api';
+import { UpgradeId, MAX_UPGRADE_LEVEL } from '../shared/api';
+import { UPGRADE_CONFIGS } from '../shared/api';
 import { UpgradesList } from './UpgradesList';
 
 type ShopCategory = 'Upgrades' | 'P2' | 'P3';

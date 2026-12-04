@@ -1,6 +1,6 @@
 import './index.css';
 
-import { context, requestExpandedMode } from '@devvit/web/client';
+import { requestExpandedMode } from '@devvit/web/client';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef } from 'react';
