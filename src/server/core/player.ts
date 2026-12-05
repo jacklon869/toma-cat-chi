@@ -1,11 +1,15 @@
-import { type Player, CAT_TYPES, type CatType } from '../../shared/api';
+import { type Player, CAT_TYPES, type CatType, UpgradeId, UPGRADE_IDS } from '../../shared/api';
 import { redis } from '@devvit/web/server';
 export function createNewPlayer(): Player {
   return {
     currency: 200000000,
     cats: [],
     catLimit: 5,
-    upgrades: [],
+    upgrades: new Map<UpgradeId, number>([
+            ['extra_cat_slot', 0],
+            ['currency_boost', 0],
+            ['happiness_boost', 0],
+        ]),
     lastUpdated: Date.now(),
   };
 }
@@ -28,4 +32,14 @@ export async function isValidAdoptRequest(body: unknown) {
     return false;
 
   return true;
+}
+
+export async function isValidUpgradeRequest(body: unknown) {
+    if (typeof body !== 'object' || body === null) return false;
+
+    const { type, level } = body as Record<string, unknown>;
+    if (typeof type !== 'string' || !(UPGRADE_IDS.includes(type as UpgradeId))) return false;
+    if (typeof level !== 'number') return false;
+
+    return true;
 }

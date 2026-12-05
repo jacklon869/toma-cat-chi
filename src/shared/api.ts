@@ -1,20 +1,16 @@
 // Shared APIs between Client side and Server side
 // shred/api.ts
 
-// Player Object and Fields
-export type Player = {
-  currency: number;
-  cats: Cat[];
-  catLimit: number;
-  upgrades: UpgradeId[];
-  lastUpdated: number;
-};
-
 // Shop
 export type ShopCategory = 'Adopt' | 'Upgrades' | 'Items';
 
 // --- Tab 1: Adopt a Cat ---
 // Types of Cats
+//This function checks if the player has enough coins to buy a cat
+export async function checkBalance(player: Player, cost: number) {
+  return player.currency >= cost;
+}
+
 export const CAT_TYPES = [
   'Penguin',
   'TortoiseShell',
@@ -22,6 +18,7 @@ export const CAT_TYPES = [
   'Orange',
   'Siamese',
 ] as const;
+
 export type CatType = (typeof CAT_TYPES)[number];
 
 // Cat Object and Fields
@@ -57,10 +54,22 @@ export const CAT_COSTS: Record<CatType, number> = {
 // Types of Upgrades
 export type UpgradeId = 'extra_cat_slot' | 'currency_boost' | 'happiness_boost';
 
-// Maximum upgrade level
 export const MAX_UPGRADE_LEVEL = 5;
 
-// Array of Possible Upgrades
+export type Player = {
+  currency: number;
+  cats: Cat[];
+  catLimit: number;
+  upgrades: Map<UpgradeId, number>;
+  lastUpdated: number;
+};
+
+export type UpgradeRequest = {
+  type: UpgradeId;
+  level: number;
+};
+
+// shared/api.ts
 export const UPGRADE_IDS = [
   'extra_cat_slot',
   'currency_boost',
