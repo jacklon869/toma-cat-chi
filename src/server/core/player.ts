@@ -5,11 +5,11 @@ export function createNewPlayer(): Player {
     currency: 200000000,
     cats: [],
     catLimit: 5,
-    upgrades: new Map<UpgradeId, number>([
-            ['extra_cat_slot', 0],
-            ['currency_boost', 0],
-            ['happiness_boost', 0],
-        ]),
+    upgrades: {
+            extra_cat_slot: 0,
+            currency_boost: 0,
+            happiness_boost: 0,
+    },
     lastUpdated: Date.now(),
   };
 }

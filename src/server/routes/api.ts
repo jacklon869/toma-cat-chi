@@ -128,7 +128,7 @@ api.post("player/upgrades", async (c) => {
   }
 
   const { type, level } = body as UpgradeRequest;
-  player.upgrades.set(type, level);
+  player.upgrades[type] = level;
   player.lastUpdated = Date.now();
   await redis.set(userId, JSON.stringify(player));
   return c.json<Player>(player);

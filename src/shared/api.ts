@@ -60,7 +60,7 @@ export type Player = {
   currency: number;
   cats: Cat[];
   catLimit: number;
-  upgrades: Map<UpgradeId, number>;
+  upgrades: Record<UpgradeId, number>;
   lastUpdated: number;
 };
 
