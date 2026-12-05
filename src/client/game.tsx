@@ -56,9 +56,9 @@ export const App = () => {
 
     const cost = UPGRADE_CONFIGS[id].prices[currentLevel];
     if (cost === undefined || coins < cost) return;
-
+    console.log(player.upgrades[id]);
     setCoins((prev) => prev - cost);
-    let payload: UpgradeRequest = {
+    const payload: UpgradeRequest = {
       type: id,
       level: currentLevel + 1,
     };
