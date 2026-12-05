@@ -68,7 +68,13 @@ export const App = () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const data: Player = await res.json();
+    const data = await res.json();
+    console.log('Purchase response:', res.status, data);
+
+    if (!res.ok) {
+      console.error('Purchase failed:', data);
+      return;
+    }
     setPlayer(data);
     setCoins(data.currency);
   };
@@ -155,10 +161,10 @@ export const App = () => {
                     Tab 2 items go here
                   </p>
                 )}
-                {activeTab === 'Upgrades' && (
+                {activeTab === 'Upgrades' && player && (
                   <UpgradesList
                     coins={coins}
-                    levels={upgradeLevels}
+                    levels={player.upgrades}
                     onBuyUpgrade={handleBuyUpgrade}
                   />
                 )}

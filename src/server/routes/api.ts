@@ -1,11 +1,12 @@
 import { Hono } from 'hono';
 import { context, redis } from '@devvit/web/server';
-import { Cat, Player, NewCatResponse, CAT_COSTS, checkBalance, UpgradeRequest } from '../../shared/api';
+import { Cat, Player, NewCatResponse, CAT_COSTS, checkBalance, UpgradeRequest, UPGRADE_CONFIGS } from '../../shared/api';
 import {
   createNewPlayer,
   loadPlayer,
   savePlayer,
   isValidAdoptRequest,
+  isValidUpgradeRequest,
 } from '../core/player';
 
 type ErrorResponse = {
@@ -75,7 +76,7 @@ api.post('/player/adopt', async (c) => {
     );
   }
 
-  if (!isValidAdoptRequest(body)) {
+  if (!await isValidAdoptRequest(body)) {
     return c.json<ErrorResponse>(
       {
         status: 'error',
@@ -88,7 +89,7 @@ api.post('/player/adopt', async (c) => {
   //Returns an error if the player does not have enough currency
   const { name, type } = body as NewCatResponse;
 
-  if (!checkBalance(player, CAT_COSTS[type])) return c.json<ErrorResponse> ({status: 'error', message: 'Not enough coins!'}, 400)
+  if (!await checkBalance(player, CAT_COSTS[type])) return c.json<ErrorResponse> ({status: 'error', message: 'Not enough coins!'}, 400)
   if (player.catLimit == player.cats.length) return c.json<ErrorResponse>({status: 'error', message: 'Too many cats!'}, 401);
   const cat: Cat  = {
     id: crypto.randomUUID(),
@@ -118,18 +119,42 @@ api.post("player/upgrades", async (c) => {
 
   let body: unknown;
   try {
-    body = c.req.json();
+    body = await c.req.json();
   } catch {
     return c.json<ErrorResponse>({status: 'error', message: 'Invalid JSON!'}, 400);
   }
 
-  if (!isValidAdoptRequest(body)) {
+  if (!await isValidUpgradeRequest(body)) {
     return c.json<ErrorResponse>({status: 'error', message: 'Unexpected format!'}, 400);
   }
 
   const { type, level } = body as UpgradeRequest;
+  const price = UPGRADE_CONFIGS[type].prices[level - 1];
+  if (price === undefined) {
+    return c.json<ErrorResponse>({status: 'error', message: 'Undefined level!'}, 400);
+  }
+  if (!await checkBalance(player, price)) {
+    return c.json<ErrorResponse>({status: 'error', message: 'Not enough coins!'}, 400);
+  }
   player.upgrades[type] = level;
+  player.currency -= price;
   player.lastUpdated = Date.now();
-  await redis.set(userId, JSON.stringify(player));
+  await savePlayer(userId, player);
   return c.json<Player>(player);
+});
+
+api.delete('/player/delete', async(c) => {
+  const { userId } = context;
+  if (!userId) {
+    return c.json<ErrorResponse>({
+      status: 'error',
+      message: 'Must be logged in!',
+    },
+    401);
+  }
+
+  let player = await loadPlayer(userId);
+  if (!player) return c.json<ErrorResponse>({status:'error', message:'Player not found!'}, 404);
+  await redis.del(`player${userId}`);
+  return c.body(null, 204);
 });
