@@ -7,16 +7,16 @@ import { createRoot } from 'react-dom/client';
 import type { Player } from '../shared/api';
 
 import { useState } from 'react';
-import { UpgradeId, MAX_UPGRADE_LEVEL } from '../shared/api';
-import { UPGRADE_CONFIGS } from '../shared/api';
+import { UpgradeId, UpgradeRequest, MAX_UPGRADE_LEVEL } from '../shared/api';
+import { UPGRADE_CONFIGS, UPGRADE_IDS } from '../shared/api';
 import { UpgradesList } from './UpgradesList';
 
-type ShopCategory = 'Upgrades' | 'P2' | 'P3';
+type ShopCategory = 'Adopt' | 'Upgrades' | 'Items';
 
 const TABS: { id: ShopCategory; label: string }[] = [
+  { id: 'Adopt', label: 'Adoption' },
   { id: 'Upgrades', label: 'Upgrades' },
-  { id: 'P2', label: 'Tab 2' },
-  { id: 'P3', label: 'Tab 3' },
+  { id: 'Items', label: 'Item Shop' },
 ];
 
 export const App = () => {
@@ -41,26 +41,36 @@ export const App = () => {
 
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ShopCategory>('Upgrades');
-  const [upgradeLevels, setUpgradeLevels] = useState<Record<UpgradeId, number>>(
-    {
-      extra_cat_slot: 0,
-      currency_boost: 0,
-      happiness_boost: 0,
-    }
-  );
+  const [upgradeLevels] = useState<Record<UpgradeId, number>>({
+    extra_cat_slot: 0,
+    currency_boost: 0,
+    happiness_boost: 0,
+  });
 
-  const handleBuyUpgrade = (id: UpgradeId) => {
-    const currentLevel = upgradeLevels[id];
+  const handleBuyUpgrade = async (id: UpgradeId) => {
+    if (!UPGRADE_IDS.includes(id)) return;
+    if (player === null) return;
+
+    const currentLevel = player.upgrades[id] ?? 0;
     if (currentLevel >= MAX_UPGRADE_LEVEL) return;
 
     const cost = UPGRADE_CONFIGS[id].prices[currentLevel];
     if (cost === undefined || coins < cost) return;
 
     setCoins((prev) => prev - cost);
-    setUpgradeLevels((prev) => ({
-      ...prev,
-      [id]: prev[id] + 1,
-    }));
+    let payload: UpgradeRequest = {
+      type: id,
+      level: currentLevel + 1,
+    };
+
+    const res = await fetch('/api/player/upgrades', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data: Player = await res.json();
+    setPlayer(data);
+    setCoins(data.currency);
   };
 
   return (
@@ -140,6 +150,11 @@ export const App = () => {
               </div>
               {/* Tab Content */}
               <div className="max-h-[60dvh] overflow-y-auto">
+                {activeTab === 'Adopt' && (
+                  <p className="text-sm text-zinc-400 text-center py-6">
+                    Tab 2 items go here
+                  </p>
+                )}
                 {activeTab === 'Upgrades' && (
                   <UpgradesList
                     coins={coins}
@@ -147,12 +162,7 @@ export const App = () => {
                     onBuyUpgrade={handleBuyUpgrade}
                   />
                 )}
-                {activeTab === 'Upgrades' && (
-                  <p className="text-sm text-zinc-400 text-center py-6">
-                    Tab 2 items go here
-                  </p>
-                )}
-                {activeTab === 'P3' && (
+                {activeTab === 'Items' && (
                   <p className="text-sm text-zinc-400 text-center py-6">
                     Tab 3 items go here
                   </p>
