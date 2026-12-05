@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { context, redis, reddit } from '@devvit/web/server';
+import { context, redis } from '@devvit/web/server';
 import { Cat, Player, NewCatResponse, CAT_COSTS, checkBalance, UpgradeRequest } from '../../shared/api';
 import {
   createNewPlayer,
@@ -112,7 +112,7 @@ api.post("player/upgrades", async (c) => {
     },
     401);
   }
-  
+
   let player = await loadPlayer(userId);
   if (!player) return c.json<ErrorResponse>({status:'error', message:'Player not found!'}, 404);
 
