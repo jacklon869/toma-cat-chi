@@ -83,7 +83,7 @@ export const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
     label: 'Cat Slots',
     unitLabel: '+1',
     bonusPerLevel: 1,
-    prices: [50, 100, 200, 400, 800],
+    prices: [1, 1, 1, 1, 1],
   },
   currency_boost: {
     id: 'currency_boost',
