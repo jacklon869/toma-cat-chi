@@ -155,6 +155,6 @@ api.delete('/player/delete', async(c) => {
 
   let player = await loadPlayer(userId);
   if (!player) return c.json<ErrorResponse>({status:'error', message:'Player not found!'}, 404);
-  await redis.del(`player${userId}`);
+  await redis.del(`player:${userId}`);
   return c.body(null, 204);
 });
