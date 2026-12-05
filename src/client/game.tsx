@@ -41,11 +41,6 @@ export const App = () => {
 
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ShopCategory>('Upgrades');
-  const [upgradeLevels] = useState<Record<UpgradeId, number>>({
-    extra_cat_slot: 0,
-    currency_boost: 0,
-    happiness_boost: 0,
-  });
 
   const handleBuyUpgrade = async (id: UpgradeId) => {
     if (!UPGRADE_IDS.includes(id)) return;
@@ -79,6 +74,49 @@ export const App = () => {
     setCoins(data.currency);
   };
 
+  const [isResetting, setIsResetting] = useState(false);
+
+  const handleResetTestData = async () => {
+    setIsResetting(true);
+    try {
+      // 1. Optional: call a dev reset endpoint if your backend stores test player records
+      const res = await fetch('/api/player/delete', { method: 'DELETE' });
+      if (!res.ok) {
+        console.warn('Server reset endpoint returned:', res.status);
+      }
+    } catch (err) {
+      console.warn(
+        'No server reset endpoint available, clearing local state only:',
+        err
+      );
+    } finally {
+      // 2. Clear any localStorage test keys if used
+      localStorage.removeItem('player');
+      localStorage.removeItem('coins');
+      localStorage.removeItem('upgradeLevels');
+
+      // 3. Reset React state to fresh defaults
+      setCoins(0);
+      setPlayer((prev) =>
+        prev
+          ? {
+              ...prev,
+              currency: 0,
+              cats: [],
+              catLimit: 1,
+              upgrades: {
+                extra_cat_slot: 0,
+                currency_boost: 0,
+                happiness_boost: 0,
+              },
+              lastUpdated: Date.now(),
+            }
+          : null
+      );
+      setIsResetting(false);
+    }
+  };
+
   return (
     <div className="relative min-h-dvh w-full flex flex-col items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <img
@@ -86,6 +124,19 @@ export const App = () => {
         src="/title_background.png"
         alt=""
       />
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={isResetting}
+          onClick={handleResetTestData}
+          className="px-3 py-2 rounded-full bg-red-600/80 hover:bg-red-500 active:scale-95 disabled:opacity-50 text-white font-semibold text-xs shadow-md cursor-pointer transition-transform"
+        >
+          Reset
+          {isResetting ? 'Resetting...' : 'Reset Data'}
+        </button>
+      </div>
+
       {/* Top HUD Bar */}
       <div className="relative min-h-dvh w-full overflow-hidden">
         <div className="flex items-center justify-between p-4 pt-[env(safe-area-inset-top)]">
