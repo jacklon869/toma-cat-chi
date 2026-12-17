@@ -16,6 +16,7 @@ type ErrorResponse = {
 
 export const api = new Hono();
 
+//Called when the play first clicks on play
 api.get('/player', async (c) => {
   const { userId } = context;
 
@@ -38,6 +39,7 @@ api.get('/player', async (c) => {
   return c.json<Player>(player);
 });
 
+//Allows the player to add a cat to the inventory
 api.post('/player/adopt', async (c) => {
   const { userId } = context;
 
@@ -104,6 +106,7 @@ api.post('/player/adopt', async (c) => {
   return c.json<Player>(player);
 });
 
+//Handles all of the player's upgrades
 api.post("player/upgrades", async (c) => {
   const { userId } = context;
   if (!userId) {
@@ -143,6 +146,8 @@ api.post("player/upgrades", async (c) => {
   return c.json<Player>(player);
 });
 
+
+//For testing purposes. Deletes the current player's information
 api.delete('/player/delete', async(c) => {
   const { userId } = context;
   if (!userId) {

@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import type { Player } from '../shared/api';
+import { CatPlayArea } from './catPlayArea';
 
 import { useState } from 'react';
 import { UpgradeId, UpgradeRequest, MAX_UPGRADE_LEVEL } from '../shared/api';
@@ -229,6 +230,7 @@ export const App = () => {
           </div>
         )}
       </div>
+      <CatPlayArea></CatPlayArea>
     </div>
   );
 };
