@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import type { Player } from '../shared/api';
+import type { NewCatResponse, Player } from '../shared/api';
 import { CatPlayArea } from './catPlayArea';
 
 import { useState } from 'react';
@@ -118,6 +118,25 @@ export const App = () => {
     }
   };
 
+  const adoptCat = async () => {
+    try {
+      const payload: NewCatResponse = {
+        name: "kitty",
+        type: "Orange",
+      }
+      const res = await fetch('/api/player/adopt', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const updated: Player = await res.json();
+      setPlayer(updated)
+    }
+    catch (err) {
+      console.log(err);
+    }
+  }
+
   return (
     <div className="relative min-h-dvh w-full flex flex-col items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <img
@@ -135,6 +154,15 @@ export const App = () => {
         >
           Reset
           {isResetting ? 'Resetting...' : 'Reset Data'}
+        </button>
+      </div>
+      <div className="flex items-left gap-2">
+        <button
+          type="button"
+          onClick={adoptCat}
+          className="px-3 py-2 rounded-full bg-red-600/80 hover:bg-red-500"
+        >
+          Adopt a Cat!
         </button>
       </div>
 
@@ -230,7 +258,7 @@ export const App = () => {
           </div>
         )}
       </div>
-      <CatPlayArea></CatPlayArea>
+      {player && <CatPlayArea cats={player.cats} />}
     </div>
   );
 };

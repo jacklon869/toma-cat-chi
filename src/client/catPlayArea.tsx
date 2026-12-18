@@ -1,32 +1,13 @@
-import { useEffect, useState } from 'react';
+import { Cat } from '../shared/api';
+import { WanderingCat } from './movingCats';
 
 const AREA_W = 480;
 const AREA_H = 320;
-const CAT_SIZE = 64;
 
-const randomBetween = (min: number, max: number) =>
-    min + Math.random() * (max - min);
-
-export const CatPlayArea = () => {
-    const [pos, setPos] = useState({ x: 100, y: 150 });
-
-    useEffect(() => {
-        let timeoutId: number;
-
-        const wander = () => {
-            const next = {
-                x: randomBetween(0, AREA_W - CAT_SIZE),
-                y: randomBetween(0, AREA_H - CAT_SIZE)
-            }
-            console.log('wander ->', next);
-            setPos(next)
-            timeoutId = window.setTimeout(wander, randomBetween(3000, 6000));
-        };
-
-        timeoutId = window.setTimeout(wander, 1000);
-
-        return () => window.clearTimeout(timeoutId);
-    }, []);
+type Props ={
+    cats: Cat[];
+}
+export const CatPlayArea = ({ cats }: Props) => {
 
     return (
         <div
@@ -39,18 +20,14 @@ export const CatPlayArea = () => {
             overflow: 'hidden',
           }}
         >
-            <img
-              src="/orange_cat.png"
-              alt="cat"
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: CAT_SIZE,
-                transform: `translate(${pos.x}px, ${pos.y}px)`,
-                transition: 'transform 2s linear',
-              }}
-              />
+            {cats.map((cat) => (
+                <WanderingCat
+                    key={cat.id}
+                    cat={cat}
+                    areaWidth={AREA_W}
+                    areaHeight={AREA_H}
+                />
+            ))}
         </div>
     );
 };
