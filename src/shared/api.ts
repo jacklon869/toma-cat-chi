@@ -1,5 +1,5 @@
 // Shared APIs between Client side and Server side
-// shred/api.ts
+// shared/api.ts
 
 // Shop
 export type ShopCategory = 'Adopt' | 'Upgrades' | 'Items';
@@ -50,6 +50,14 @@ export const CAT_COSTS: Record<CatType, number> = {
   'Siamese': 50,
 };
 
+//Type for cat slots
+export type CatSlots = {
+  id: string,
+  type: CatType,
+  cost: number,
+  sold: boolean,
+}
+
 // --- Tab 2: Upgrades ---
 // Types of Upgrades
 export type UpgradeId = 'extra_cat_slot' | 'currency_boost' | 'happiness_boost';
@@ -61,6 +69,8 @@ export type Player = {
   cats: Cat[];
   catLimit: number;
   upgrades: Record<UpgradeId, number>;
+  offers: CatSlots[];
+  offerRefreshesAt: number;
   lastUpdated: number;
 };
 

@@ -10,6 +10,8 @@ export function createNewPlayer(): Player {
             currency_boost: 0,
             happiness_boost: 0,
     },
+    offers: [],
+    offerRefreshesAt: Date.now() + 43200000,
     lastUpdated: Date.now(),
   };
 }
@@ -26,10 +28,14 @@ export async function savePlayer(userId: string, player: Player) {
 export async function isValidAdoptRequest(body: unknown) {
   if (typeof body !== 'object' || body === null) return false;
 
-  const { name, type } = body as Record<string, unknown>;
-  if (typeof name !== 'string' || name.length > 20) return false;
-  if (typeof type !== 'string' || !CAT_TYPES.includes(type as CatType))
-    return false;
+  const { id, type, cost, sold } = body as Record<string, unknown>
+  if (sold == 'true' || typeof id != 'string') return false;
+  if (typeof type !== 'string' || !CAT_TYPES.includes(type as CatType)) return false;
+  if (typeof cost != 'number') return false;
+  // const { name, type } = body as Record<string, unknown>;
+  // if (typeof name !== 'string' || name.length > 20) return false;
+  // if (typeof type !== 'string' || !CAT_TYPES.includes(type as CatType))
+  //   return false;
 
   return true;
 }

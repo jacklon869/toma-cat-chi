@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { context, redis } from '@devvit/web/server';
-import { Cat, Player, NewCatResponse, CAT_COSTS, checkBalance, UpgradeRequest, UPGRADE_CONFIGS } from '../../shared/api';
+import { Cat, Player, CatSlots, CAT_COSTS, checkBalance, UpgradeRequest, UPGRADE_CONFIGS, CAT_TYPES } from '../../shared/api';
 import {
   createNewPlayer,
   loadPlayer,
@@ -8,11 +8,32 @@ import {
   isValidAdoptRequest,
   isValidUpgradeRequest,
 } from '../core/player';
+import { randomInt } from 'crypto';
 
 type ErrorResponse = {
   status: 'error';
   message: string;
 };
+
+function generateCatSlots() {
+  const currOffers: CatSlots[] = [];
+  for (let i = 0; i < 5; i++) {
+    const catType = CAT_TYPES[randomInt(CAT_TYPES.length)]
+
+    if (catType === undefined) {
+      throw new Error('No cat type found');
+    }
+    const temp: CatSlots = {
+      id: crypto.randomUUID(),
+      type: catType,
+      cost: randomInt(CAT_COSTS[catType], 1000 + 1),
+      sold: false,
+    }
+
+    currOffers.push(temp)
+  }
+  return currOffers;
+}
 
 export const api = new Hono();
 
@@ -34,8 +55,16 @@ api.get('/player', async (c) => {
   let player = await loadPlayer(userId);
   if (!player) {
     player = createNewPlayer();
+    player.offers = generateCatSlots();
     await savePlayer(userId, player);
   }
+
+  if (!Array.isArray(player.offers) || !Number.isFinite(player.offerRefreshesAt) || player.offerRefreshesAt <= Date.now()) {
+    player.offers = generateCatSlots();
+    player.offerRefreshesAt = Date.now() + 43200000;
+    await savePlayer(userId, player);
+  }
+
   return c.json<Player>(player);
 });
 
@@ -89,17 +118,22 @@ api.post('/player/adopt', async (c) => {
   }
 
   //Returns an error if the player does not have enough currency
-  const { name, type } = body as NewCatResponse;
+  const { id } = body as CatSlots;
 
-  if (!await checkBalance(player, CAT_COSTS[type])) return c.json<ErrorResponse> ({status: 'error', message: 'Not enough coins!'}, 400)
-  if (player.catLimit == player.cats.length) return c.json<ErrorResponse>({status: 'error', message: 'Too many cats!'}, 401);
+  const offer = player.offers.find((offer) => offer.id === id);
+  if (offer == null || offer.sold) return c.json<ErrorResponse> ({status: 'error', message: 'Id not found!'}, 400);
+  if (!await checkBalance(player, offer.cost)) return c.json<ErrorResponse> ({status: 'error', message: 'Not enough coins!'}, 400);
+  if (player.cats.length >= player.catLimit) return c.json<ErrorResponse>({status: 'error', message: 'Too many cats!'}, 401);
   const cat: Cat  = {
     id: crypto.randomUUID(),
-    name: name.trim(),
-    type: type,
+    name: "Test",
+    type: offer.type,
     happiness: 100,
     lastUpdated: Date.now(),
   };
+
+  player.currency -= offer.cost;
+  offer.sold = true;
 
   player.cats.push(cat);
   await savePlayer(userId, player);

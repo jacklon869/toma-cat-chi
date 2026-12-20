@@ -4,12 +4,14 @@ import { StrictMode } from 'react';
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import type { NewCatResponse, Player } from '../shared/api';
+import type { Player } from '../shared/api';
 import { CatPlayArea } from './catPlayArea';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { UpgradeId, UpgradeRequest, MAX_UPGRADE_LEVEL } from '../shared/api';
 import { UPGRADE_CONFIGS, UPGRADE_IDS } from '../shared/api';
+import type { CatSlots } from '../shared/api';
+import { AdoptionTab } from './AdoptionTab';
 import { UpgradesList } from './UpgradesList';
 
 type ShopCategory = 'Adopt' | 'Upgrades' | 'Items';
@@ -42,6 +44,9 @@ export const App = () => {
 
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ShopCategory>('Upgrades');
+  const [isAdopting, setIsAdopting] = useState(false);
+  const [adoptionError, setAdoptionError] = useState<string | null>(null);
+  const adoptingRef = useRef(false);
 
   const handleBuyUpgrade = async (id: UpgradeId) => {
     if (!UPGRADE_IDS.includes(id)) return;
@@ -118,24 +123,38 @@ export const App = () => {
     }
   };
 
-  const adoptCat = async () => {
+  const adoptCat = async (slot: CatSlots) => {
+    if (adoptingRef.current) return;
+    adoptingRef.current = true;
+    setIsAdopting(true);
+    setAdoptionError(null);
     try {
-      const payload: NewCatResponse = {
-        name: "kitty",
-        type: "Orange",
-      }
       const res = await fetch('/api/player/adopt', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(slot),
       });
+      if (!res.ok) {
+        const error: unknown = await res.json();
+        const message =
+          typeof error === 'object' && error !== null && 'message' in error &&
+          typeof error.message === 'string'
+            ? error.message
+            : 'Could not adopt this cat.';
+        setAdoptionError(message);
+        return;
+      }
       const updated: Player = await res.json();
-      setPlayer(updated)
+      setPlayer(updated);
+      setCoins(updated.currency);
+    } catch (err) {
+      console.error('Failed to adopt cat:', err);
+      setAdoptionError('Could not adopt this cat. Please try again.');
+    } finally {
+      adoptingRef.current = false;
+      setIsAdopting(false);
     }
-    catch (err) {
-      console.log(err);
-    }
-  }
+  };
 
   return (
     <div className="relative min-h-dvh w-full flex flex-col items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -156,16 +175,6 @@ export const App = () => {
           {isResetting ? 'Resetting...' : 'Reset Data'}
         </button>
       </div>
-      <div className="flex items-left gap-2">
-        <button
-          type="button"
-          onClick={adoptCat}
-          className="px-3 py-2 rounded-full bg-red-600/80 hover:bg-red-500"
-        >
-          Adopt a Cat!
-        </button>
-      </div>
-
       {/* Top HUD Bar */}
       <div className="relative min-h-dvh w-full overflow-hidden">
         <div className="flex items-center justify-between p-4 pt-[env(safe-area-inset-top)]">
@@ -236,10 +245,21 @@ export const App = () => {
               </div>
               {/* Tab Content */}
               <div className="max-h-[60dvh] overflow-y-auto">
-                {activeTab === 'Adopt' && (
-                  <p className="text-sm text-zinc-400 text-center py-6">
-                    Tab 2 items go here
-                  </p>
+                {activeTab === 'Adopt' && player && (
+                  <>
+                    <AdoptionTab
+                      coins={coins}
+                      slots={player.offers}
+                      isAdopting={isAdopting}
+                      hasRoom={player.cats.length < player.catLimit}
+                      onAdopt={adoptCat}
+                    />
+                    {adoptionError && (
+                      <p role="alert" className="px-4 pb-4 text-center text-sm text-red-400">
+                        {adoptionError}
+                      </p>
+                    )}
+                  </>
                 )}
                 {activeTab === 'Upgrades' && player && (
                   <UpgradesList

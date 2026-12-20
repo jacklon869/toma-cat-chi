@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
-import type { Cat, CatType } from '../shared/api';
+import type { Cat } from '../shared/api';
+import { CAT_SPRITES } from './catSprites';
 
 type Props = {
     cat: Cat;
@@ -7,13 +8,6 @@ type Props = {
     areaHeight: number;
 };
 
-const CAT_SPRITES: Record<CatType, string> = {
-    'Penguin': '/snoo.png',
-    'TortoiseShell': '/snoo.png',
-    'Black': '/snoo.png',
-    'Orange': '/orange_cat.png',
-    'Siamese': '/snoo.png',
-}
 const CAT_SIZE = 64;
 const SPEED = 60;
 

@@ -5,7 +5,7 @@ import {
   type UpgradeId,
 } from '../shared/api';
 
-interface UpgradesListProps {
+type UpgradesListProps = {
   coins: number;
   levels: Record<UpgradeId, number>;
   onBuyUpgrade: (id: UpgradeId) => void;
